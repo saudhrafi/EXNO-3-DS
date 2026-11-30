@@ -30,9 +30,83 @@ We use this categorical data encoding technique when the features are nominal(do
 • Boxcox method
 • Yeojohnson method
 
-# CODING AND OUTPUT:
-       # INCLUDE YOUR CODING AND OUTPUT SCREENSHOTS HERE
+# CODING :
+  ```
+# FEATURE TRANSFORMATION - TITANIC DATASET
+
+# Step 1: Import Libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from scipy import stats
+from sklearn.preprocessing import PowerTransformer
+
+# Step 2: Load Dataset
+data = sns.load_dataset('titanic')
+
+# Step 3: Check Fare Column
+print("Fare Information:\n", data['fare'].describe())
+print("Missing Values:", data['fare'].isnull().sum())
+print("Zero Values:", (data['fare'] == 0).sum())
+
+# Step 4: Store Original Fare
+fare_data = pd.DataFrame()
+fare_data['fare'] = data['fare']
+
+# Step 5: Feature Transformations
+fare_data['log_fare'] = np.log1p(data['fare'])
+
+fare_data['reciprocal_fare'] = np.where(
+    data['fare'] > 0, 1 / data['fare'], np.nan
+)
+
+fare_data['sqrt_fare'] = np.sqrt(data['fare'])
+
+fare_data['square_fare'] = np.square(data['fare'])
+
+positive_fare = data['fare'] > 0
+
+fare_data['boxcox_fare'] = np.nan
+
+fare_data.loc[positive_fare, 'boxcox_fare'] = stats.boxcox(
+    data.loc[positive_fare, 'fare']
+)[0]
+
+pt = PowerTransformer(method='yeo-johnson')
+
+fare_data['yeojohnson_fare'] = pt.fit_transform(
+    data[['fare']]
+)
+
+# Step 6: Display All Values in One DataFrame
+print("\nTransformed Fare Data:")
+print(fare_data.head(10))
+
+# Step 7: Visualize All Transformations in One Graph
+fare_data.plot(
+    kind='hist',
+    bins=30,
+    alpha=0.5,
+    figsize=(12, 6),
+    title='Comparison of Fare Transformations'
+)
+
+plt.xlabel('Fare Values')
+plt.ylabel('Frequency')
+plt.show()
+
+# Step 8: Compare Skewness
+print("\nSkewness Comparison:")
+print(fare_data.skew())
+
+```
+#OUTPUT: 
+<img width="1100" height="711" alt="image" src="https://github.com/user-attachments/assets/eaccdc88-043c-4809-b041-10ca9b02a2ac" />
+<img width="1237" height="807" alt="image" src="https://github.com/user-attachments/assets/9b2da487-a6b2-4c71-bac1-c617bc279010" />
+
 # RESULT:
-       # INCLUDE YOUR RESULT HERE
+  Thus the program to implement the linear regression using gradient descent is written and verified using Python programming
 
        
