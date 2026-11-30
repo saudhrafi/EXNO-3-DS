@@ -102,9 +102,70 @@ print("\nSkewness Comparison:")
 print(fare_data.skew())
 
 ```
+```
+# FEATURE ENCODING - TITANIC DATASET
+
+# Step 1: Import Libraries
+import pandas as pd
+import seaborn as sns
+from sklearn.preprocessing import LabelEncoder, OrdinalEncoder
+
+# Step 2: Load Dataset
+data = sns.load_dataset('titanic')
+
+# Rename sex column as gender
+data.rename(columns={'sex': 'gender'}, inplace=True)
+
+# Step 3: Create a Copy
+encoded_data = data.copy()
+
+# Step 4: Label Encoding
+le = LabelEncoder()
+encoded_data['gender_label'] = le.fit_transform(encoded_data['gender'])
+
+# Step 5: Ordinal Encoding
+oe = OrdinalEncoder(categories=[[1, 2, 3]])
+encoded_data['pclass_ordinal'] = oe.fit_transform(encoded_data[['pclass']])
+
+# Step 6: One-Hot Encoding
+onehot = pd.get_dummies(encoded_data['embarked'], prefix='embarked', dtype=int)
+encoded_data = pd.concat([encoded_data, onehot], axis=1)
+
+# Step 7: Binary Encoding
+gender_num = encoded_data['gender'].map({'female': 1, 'male': 2})
+encoded_data['gender_binary'] = gender_num.apply(lambda x: format(x, '02b'))
+
+# Step 8: Frequency Encoding
+freq = encoded_data['embarked'].value_counts(normalize=True)
+encoded_data['embarked_frequency'] = encoded_data['embarked'].map(freq)
+
+# Step 9: Target Encoding
+target = encoded_data.groupby('gender')['survived'].mean()
+encoded_data['gender_target'] = encoded_data['gender'].map(target)
+
+# Step 10: Count Encoding
+count = encoded_data['embarked'].value_counts()
+encoded_data['embarked_count'] = encoded_data['embarked'].map(count)
+
+# Step 11: Display Results
+print("\nOriginal and Encoded Features:")
+print(encoded_data[
+    ['gender', 'gender_label', 'gender_binary',
+     'pclass', 'pclass_ordinal',
+     'embarked', 'embarked_C', 'embarked_Q', 'embarked_S',
+     'embarked_frequency', 'embarked_count', 'gender_target']
+].head(10))
+
+# Step 12: Save Dataset
+encoded_data.to_csv('titanic_encoded.csv', index=False)
+
+print("\nEncoded Dataset Saved Successfully!")
+
+```
 #OUTPUT: 
 <img width="1100" height="711" alt="image" src="https://github.com/user-attachments/assets/eaccdc88-043c-4809-b041-10ca9b02a2ac" />
 <img width="1237" height="807" alt="image" src="https://github.com/user-attachments/assets/9b2da487-a6b2-4c71-bac1-c617bc279010" />
+<img width="712" height="745" alt="image" src="https://github.com/user-attachments/assets/0845f468-6fda-48ab-a2aa-25f63fd895e7" />
 
 # RESULT:
   Thus the program to implement the linear regression using gradient descent is written and verified using Python programming
